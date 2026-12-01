@@ -237,7 +237,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@npmcli/arborist,@types/npm-packlist,@types/npmcli__arborist,prettier,projen,ts-node,typescript"
+            "--filter=@types/npm-packlist,@types/npmcli__arborist,prettier,projen,ts-node,typescript"
           ]
         },
         {

@@ -179,6 +179,13 @@ const main = async () => {
 		"jobs.validate.steps.0.uses",
 		"amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5" // v6.1.4
 	);
+	// GitHub blocks pull_request_target by default in public repos since 2026-12-02
+	// (startup_failure). The lint only reads the PR title, so pull_request works.
+	const lintFile = root.github?.tryFindWorkflow("pull-request-lint")?.file;
+	lintFile?.addDeletionOverride("on.pull_request_target");
+	lintFile?.addOverride("on.pull_request", {
+		types: ["labeled", "opened", "synchronize", "reopened", "ready_for_review", "edited"]
+	});
 	root.npmrc.addConfig("auto-install-peers", "true");
 	root.tasks.tryFind("compile")?.removeStep(0);
 	root.tasks.addTask("deploy", {

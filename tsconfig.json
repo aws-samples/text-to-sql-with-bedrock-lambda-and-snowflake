@@ -28,8 +28,7 @@
     "target": "ES2022",
     "types": [
       "node",
-      "npm-packlist",
-      "npmcli__arborist"
+      "npm-packlist"
     ]
   },
   "include": [

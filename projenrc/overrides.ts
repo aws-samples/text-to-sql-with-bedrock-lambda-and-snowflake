@@ -27,7 +27,7 @@ export const pnpmOverrides: Record<string, string> = {
 	"brace-expansion@2": "2.1.7",
 	"brace-expansion@5": "5.0.12",
 	"braces": "3.0.3",
-	"cross-spawn@7": "7.0.6",
+	"cross-spawn@7": "7.1.2",
 	"diff@4": "4.0.4",
 	"diff@5": "5.2.2",
 	"esbuild@<0.25.0": "0.25.12",
@@ -37,7 +37,7 @@ export const pnpmOverrides: Record<string, string> = {
 	"follow-redirects@1": "1.16.2",
 	"form-data@2": "2.5.6",
 	"form-data@>=4.0.0 <5": "4.0.6",
-	"glob@>=10.2.0 <14": "14.0.3",
+	"glob@>=10.2.0 <14.0.6": "14.0.7",
 	"ip-address@<10.7.5": "10.7.5",
 	"js-yaml@3": "3.15.2",
 	"js-yaml@>=4.0.0 <5": "4.3.2",
@@ -46,7 +46,7 @@ export const pnpmOverrides: Record<string, string> = {
 	"micromatch@4": "4.0.8",
 	"minimatch@3": "3.1.5",
 	"minimatch@5": "5.1.9",
-	"minimatch@>=7.0.0 <11.0.1": "11.0.4",
+	"minimatch@>=7.0.0 <11.0.8": "11.0.10",
 	// minimatch 11 dropped makeRe(), which Nx calls (glob project patterns, generator migrations).
 	// Let Nx keep the minimatch 10 it declares. Nx only runs on developer machines and in CI.
 	"nx>minimatch": "^10.2.5",
@@ -61,7 +61,12 @@ export const pnpmOverrides: Record<string, string> = {
 	"sigstore@>=2.0.0 <3": "4.1.1",
 	"smol-toml@1": "1.9.1",
 	"socks@>=2.0.0 <3": "2.8.10",
-	"tar@>=6.0.0 <8": "7.5.22",
+	// tar 8 (GHSA-25mm-r35j-6hgm) has a new promise/web-stream API. pacote 22 and node-gyp 13 still ask for ^7,
+	// and with tar 8 pacote.extract() and pacote.manifest() crash the process. This repo only runs arborist's
+	// loadActual() during projen synth (projenrc/utils.ts builds the zip-runtime task there), which never reads a
+	// tarball, so nothing here calls them.
+	// shortcut: forced major. Drop this override once pacote and node-gyp allow tar 8.
+	"tar@>=6.0.0 <8": "8.0.5",
 	"tmp": "0.2.7",
 	"toml": ">=5.0.1",
 	"uuid@<11.1.1": "11.1.1",

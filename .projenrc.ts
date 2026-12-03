@@ -86,9 +86,8 @@ const main = async () => {
 		buildWorkflow: false,
 		release: false,
 		devDeps: [
-			"@npmcli/arborist",
+			"@npmcli/arborist@^10.0.5",
 			"@types/npm-packlist",
-			"@types/npmcli__arborist",
 			`constructs@^${constructsVersion}`,
 			"prettier",
 			"projen",
@@ -219,6 +218,14 @@ const main = async () => {
 		]
 	});
 	buildWorkflow.file?.addOverride("permissions", {contents: "read"});
+
+	// GitHub blocks pull_request_target by default in public repos since 2026-12-02
+	// (startup_failure). The lint only reads the PR title, so pull_request works.
+	const lintFile = root.github?.tryFindWorkflow("pull-request-lint")?.file;
+	lintFile?.addDeletionOverride("on.pull_request_target");
+	lintFile?.addOverride("on.pull_request", {
+		types: ["labeled", "opened", "synchronize", "reopened", "ready_for_review", "edited"]
+	});
 	root.npmrc.addConfig("auto-install-peers", "true");
 	root.tasks.tryFind("compile")?.removeStep(0);
 	root.tasks.addTask("deploy", {

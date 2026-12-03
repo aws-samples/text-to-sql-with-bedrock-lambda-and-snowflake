@@ -25,10 +25,6 @@
       "type": "build"
     },
     {
-      "name": "@types/npmcli__arborist",
-      "type": "build"
-    },
-    {
       "name": "constructs",
       "version": "^10.5.0",
       "type": "build"

@@ -82,7 +82,6 @@ const main = async () => {
 		devDeps: [
 			"@npmcli/arborist@^10.0.5",
 			"@types/npm-packlist",
-			"@types/npmcli__arborist",
 			`constructs@^${constructsVersion}`,
 			"prettier",
 			"projen",

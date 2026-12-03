@@ -237,7 +237,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@types/npm-packlist,@types/npmcli__arborist,prettier,projen,ts-node,typescript"
+            "--filter=@types/npm-packlist,prettier,projen,ts-node,typescript"
           ]
         },
         {
@@ -252,7 +252,6 @@
             "@nx/workspace",
             "@types/node",
             "@types/npm-packlist",
-            "@types/npmcli__arborist",
             "constructs",
             "nx",
             "prettier",

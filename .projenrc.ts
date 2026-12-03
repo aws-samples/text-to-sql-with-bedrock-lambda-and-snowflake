@@ -80,9 +80,8 @@ const main = async () => {
 		buildWorkflow: false,
 		release: false,
 		devDeps: [
-			"@npmcli/arborist",
+			"@npmcli/arborist@^10.0.5",
 			"@types/npm-packlist",
-			"@types/npmcli__arborist",
 			`constructs@^${constructsVersion}`,
 			"prettier",
 			"projen",

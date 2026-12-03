@@ -47,10 +47,6 @@ export const pnpmOverrides: Record<string, string> = {
 	"minimatch@3": "3.1.5",
 	"minimatch@5": "5.1.9",
 	"minimatch@>=7.0.0 <11.0.8": "11.0.10",
-	// minimatch 11 dropped makeRe(), which Nx calls (glob project patterns, generator migrations).
-	// Let Nx keep the minimatch 10 it declares. Nx only runs on developer machines and in CI.
-	"nx>minimatch": "^10.2.5",
-	"@nx/devkit>minimatch": "^10.2.5",
 	"moment@2": "2.31.0",
 	"nanoid@3": "3.3.18",
 	"path-to-regexp@>=4.0.0 <7": "6.3.0",

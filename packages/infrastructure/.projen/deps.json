@@ -53,6 +53,7 @@
     },
     {
       "name": "esbuild",
+      "version": "^0.28.2",
       "type": "build"
     },
     {
@@ -112,6 +113,7 @@
     },
     {
       "name": "@aws-sdk/client-glue",
+      "version": "^3.1182.0",
       "type": "runtime"
     },
     {

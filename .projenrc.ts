@@ -148,7 +148,7 @@ const main = async () => {
 			"@aws-lambda-powertools/tracer@^2.36.0",
 			"@middy/core",
 			"@types/aws-lambda",
-			"@aws-sdk/client-glue",
+			"@aws-sdk/client-glue@^3.1182.0",
 			// No direct @smithy/types: nothing imports it, and the AWS SDK clients bring the version they need.
 			"@opensearch-project/opensearch",
 			"@aws-sdk/credential-provider-node"],
@@ -166,6 +166,8 @@ const main = async () => {
 		],
 
 	});
+	// esbuild bundles the Lambda handlers (projenrc/utils.ts). projen adds it later without a version, so set it here.
+	infrastructure.addDevDeps("esbuild@^0.28.2");
 	// Unit tests (vitest). The test task already runs eslint.
 	infrastructure.testTask.exec("vitest run");
 	new PrettierRc(root);
@@ -173,10 +175,10 @@ const main = async () => {
 	new Nx(root); // add nx to root
 	root.package.addField("packageManager", `pnpm@${pnpmVersion}`);
 	root.package.file.addOverride("pnpm.overrides", pnpmOverrides);
-	// projen 0.104 pins v6.1.1; keep the v6.1.2 bump from #24 (pinned by commit SHA).
+	// projen 0.104 pins v6.1.1; keep the later bumps (pinned by commit SHA).
 	root.github?.tryFindWorkflow("pull-request-lint")?.file?.addOverride(
 		"jobs.validate.steps.0.uses",
-		"amannn/action-semantic-pull-request@2252a14e810aa9b85c2d560bd7070c802206ecf6" // v6.1.2
+		"amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5" // v6.1.4
 	);
 	root.npmrc.addConfig("auto-install-peers", "true");
 	root.tasks.tryFind("compile")?.removeStep(0);

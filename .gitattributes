@@ -3,6 +3,7 @@
 * text=auto eol=lf
 /.gitattributes linguist-generated
 /.github/pull_request_template.md linguist-generated
+/.github/workflows/pull-request-build.yml linguist-generated
 /.github/workflows/pull-request-lint.yml linguist-generated
 /.gitignore linguist-generated
 /.npmignore linguist-generated

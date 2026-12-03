@@ -2,6 +2,7 @@
   "files": [
     ".gitattributes",
     ".github/pull_request_template.md",
+    ".github/workflows/pull-request-build.yml",
     ".github/workflows/pull-request-lint.yml",
     ".gitignore",
     ".npmignore",

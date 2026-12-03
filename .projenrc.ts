@@ -15,7 +15,7 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import {javascript} from "projen";
+import {github, javascript} from "projen";
 
 
 import {TypeScriptProject} from "projen/lib/typescript";
@@ -46,6 +46,12 @@ const constructsVersion = "10.5.0";
 const nodeVersion = "24.15.0";
 const pnpmVersion = "9.0.5";
 const jsiiReleaseVersion = "1.94.0";
+// Actions for .github/workflows/pull-request-build.yml, pinned by commit SHA.
+const checkoutAction = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"; // v7.0.1
+const setupNodeAction = "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"; // v7.2.0
+// CI runs on the current Node LTS. Lambdas stay on nodejs24.x and engines.node stays at nodeVersion;
+// this is only the runner's Node.
+const ciNodeVersion = "26";
 const namespace = "@text-to-sql-with-athena-and-snowflake";
 const main = async () => {
 	const root = new TypeScriptProject({
@@ -179,6 +185,40 @@ const main = async () => {
 		"jobs.validate.steps.0.uses",
 		"amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5" // v6.1.4
 	);
+	// Build and test every pull request. No secrets and no AWS credentials: the synth step uses a fake
+	// account and fixed AZ context so cdk-nag runs offline. pull_request (not pull_request_target)
+	// because this job runs PR code.
+	const buildWorkflow = new github.GithubWorkflow(root.github!, "pull-request-build", {
+		limitConcurrency: true,
+		concurrencyOptions: {group: "${{ github.workflow }}-${{ github.ref }}", cancelInProgress: true}
+	});
+	buildWorkflow.on({pullRequest: {}, workflowDispatch: {}});
+	buildWorkflow.addJob("build", {
+		name: "Build and test",
+		runsOn: ["ubuntu-latest"],
+		timeoutMinutes: 30,
+		permissions: {contents: github.workflows.JobPermission.READ},
+		steps: [
+			{name: "Checkout", uses: checkoutAction, with: {"persist-credentials": false}},
+			{name: "Set up Node.js", uses: setupNodeAction, with: {"node-version": ciNodeVersion}},
+			{name: "Install pnpm", run: `npm install --global pnpm@${pnpmVersion}`},
+			{name: "Install dependencies", run: "pnpm install --frozen-lockfile"},
+			// Compiles, runs eslint and vitest, and synthesizes (with cdk-nag).
+			{name: "Build", run: "npx projen build"},
+			{
+				name: "Synth with cdk-nag",
+				run: "pnpm --dir packages/infrastructure exec cdk synth --quiet --no-version-reporting --output \"$RUNNER_TEMP/cdk.out\"",
+				env: {
+					CDK_DEFAULT_ACCOUNT: "123456789012",
+					CDK_DEFAULT_REGION: "us-east-1",
+					CDK_CONTEXT_JSON: '{"availability-zones:account=123456789012:region=us-east-1":["us-east-1a","us-east-1b","us-east-1c"]}'
+				}
+			},
+			{name: "Check for uncommitted changes", run: "git diff --exit-code"}
+		]
+	});
+	buildWorkflow.file?.addOverride("permissions", {contents: "read"});
+
 	// GitHub blocks pull_request_target by default in public repos since 2026-12-02
 	// (startup_failure). The lint only reads the PR title, so pull_request works.
 	const lintFile = root.github?.tryFindWorkflow("pull-request-lint")?.file;

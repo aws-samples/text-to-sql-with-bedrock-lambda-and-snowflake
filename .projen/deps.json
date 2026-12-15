@@ -7,12 +7,12 @@
     },
     {
       "name": "@nx/devkit",
-      "version": "^24.0.6",
+      "version": "^24.1.0",
       "type": "build"
     },
     {
       "name": "@nx/workspace",
-      "version": "^24.0.6",
+      "version": "^24.1.0",
       "type": "build"
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       "name": "nx",
-      "version": "^24.0.6",
+      "version": "^24.1.0",
       "type": "build"
     },
     {

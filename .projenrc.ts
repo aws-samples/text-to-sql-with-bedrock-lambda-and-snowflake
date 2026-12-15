@@ -90,7 +90,7 @@ const main = async () => {
 			"@types/npm-packlist",
 			`constructs@^${constructsVersion}`,
 			"prettier",
-			"projen",
+			"projen@^0.105.34",
 		]
 	});
 	const infrastructure = new AwsCdkTypeScriptApp({
@@ -141,11 +141,11 @@ const main = async () => {
 		deps: [
 			"@langchain/aws@^1.5.2",
 			"@langchain/community@^1.1.29",
-			"@langchain/core@^1.3.5",
+			"@langchain/core@^1.5.2",
 			"langchain@^1.6.0",
 			"@aws-sdk/client-ssm",
 			"@aws-sdk/client-secrets-manager",
-			"@aws-sdk/client-bedrock-runtime@^3.1176.0",
+			"@aws-sdk/client-bedrock-runtime@^3.1184.0",
 			"snowflake-sdk@^3.4.1",
 			// Keep in step with the Powertools Lambda layer version in src/constructs/Layers.ts (the runtime uses the layer).
 			"@aws-lambda-powertools/logger@^2.36.0",
@@ -160,7 +160,7 @@ const main = async () => {
 		devDeps: [
 			"change-case@5.4.4",
 			"aws-cdk-lib",
-			"cdk-assets",
+			"cdk-assets@^4.9.0",
 			"cdk-nag",
 			"sinon",
 			"@types/sinon",

@@ -90,7 +90,7 @@ const main = async () => {
 			"@types/npm-packlist",
 			`constructs@^${constructsVersion}`,
 			"prettier",
-			"projen@^0.105.34",
+			"projen",
 		]
 	});
 	const infrastructure = new AwsCdkTypeScriptApp({

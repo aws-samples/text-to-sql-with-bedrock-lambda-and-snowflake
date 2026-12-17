@@ -69,7 +69,7 @@ export const pnpmOverrides: Record<string, string> = {
 	"tmp": "0.2.7",
 	"toml": ">=5.0.1",
 	"uuid@<11.1.1": "11.1.1",
-	"vite": "6.4.5",
+	"vite": "6.4.6",
 	"ws@>=8.0.0 <8.23.0": "8.23.1",
 	"yaml@2": "2.9.1",
 	"zod@<4.6.6": "4.6.7",

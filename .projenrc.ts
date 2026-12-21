@@ -248,6 +248,9 @@ const main = async () => {
 	});
 	codeqlWorkflow.file?.addOverride("permissions", {contents: "read"});
 
+	// Allow the conventional "ci" type for workflow changes (projen's default list is feat, fix, chore).
+	root.github?.tryFindWorkflow("pull-request-lint")?.file?.addOverride("jobs.validate.steps.0.with.types", "feat\nfix\nchore\nci");
+
 	// GitHub blocks pull_request_target by default in public repos since 2026-12-02
 	// (startup_failure). The lint only reads the PR title, so pull_request works.
 	const lintFile = root.github?.tryFindWorkflow("pull-request-lint")?.file;

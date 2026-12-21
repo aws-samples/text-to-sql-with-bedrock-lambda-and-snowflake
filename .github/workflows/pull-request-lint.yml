@@ -28,6 +28,7 @@ jobs:
             feat
             fix
             chore
+            ci
           requireScope: false
   pull-request-lint:
     needs: validate

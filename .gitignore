@@ -52,4 +52,5 @@ key-pair
 !/pnpm-workspace.yaml
 !/nx.json
 !/.github/workflows/pull-request-build.yml
+!/.github/workflows/codeql.yml
 !/.projenrc.ts

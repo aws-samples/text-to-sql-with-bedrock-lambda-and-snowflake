@@ -52,6 +52,8 @@ const setupNodeAction = "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9
 // CI runs on the current Node LTS. Lambdas stay on nodejs24.x and engines.node stays at nodeVersion;
 // this is only the runner's Node.
 const ciNodeVersion = "26";
+const codeqlInitAction = "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"; // v4.39.7
+const codeqlAnalyzeAction = "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"; // v4.39.7
 const namespace = "@text-to-sql-with-athena-and-snowflake";
 const main = async () => {
 	const root = new TypeScriptProject({
@@ -220,6 +222,31 @@ const main = async () => {
 		]
 	});
 	buildWorkflow.file?.addOverride("permissions", {contents: "read"});
+
+	// CodeQL code scanning for the TypeScript sources and the workflows. Needs no build (build-mode none),
+	// no secrets and no AWS credentials. Pull requests run on pull_request, never pull_request_target.
+	const codeqlWorkflow = new github.GithubWorkflow(root.github!, "codeql", {
+		limitConcurrency: true,
+		concurrencyOptions: {group: "${{ github.workflow }}-${{ github.ref }}", cancelInProgress: true}
+	});
+	codeqlWorkflow.on({
+		push: {branches: [defaultReleaseBranch]},
+		pullRequest: {branches: [defaultReleaseBranch]},
+		schedule: [{cron: "17 4 * * 1"}]
+	});
+	codeqlWorkflow.addJob("analyze", {
+		name: "Analyze (${{ matrix.language }})",
+		runsOn: ["ubuntu-latest"],
+		timeoutMinutes: 30,
+		permissions: {contents: github.workflows.JobPermission.READ, securityEvents: github.workflows.JobPermission.WRITE},
+		strategy: {failFast: false, matrix: {domain: {language: ["javascript-typescript", "actions"]}}},
+		steps: [
+			{name: "Checkout", uses: checkoutAction, with: {"persist-credentials": false}},
+			{name: "Initialize CodeQL", uses: codeqlInitAction, with: {languages: "${{ matrix.language }}", "build-mode": "none"}},
+			{name: "Analyze", uses: codeqlAnalyzeAction, with: {category: "/language:${{ matrix.language }}"}}
+		]
+	});
+	codeqlWorkflow.file?.addOverride("permissions", {contents: "read"});
 
 	// GitHub blocks pull_request_target by default in public repos since 2026-12-02
 	// (startup_failure). The lint only reads the PR title, so pull_request works.

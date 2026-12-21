@@ -158,6 +158,8 @@ const main = async () => {
 			"@opensearch-project/opensearch",
 			"@aws-sdk/credential-provider-node"],
 		devDeps: [
+			// Bundled into the Lambda code by esbuild, so it stays out of the layer.
+			"node-sql-parser@^5.4.0",
 			"change-case@5.4.4",
 			"aws-cdk-lib",
 			"cdk-assets@^4.9.0",

@@ -71,7 +71,7 @@ export const onEventHandler: LambdaHandler<Record<string, any>, Record<string, a
     if (regexResult != null) {
       const sql = regexResult[1];
       logger.info(`SQL: ${sql}`);
-      const results = await tools.snowflake.execute(sql);
+      const results = await tools.snowflake.executeReadOnly(sql);
       return {
         results: results,
       };

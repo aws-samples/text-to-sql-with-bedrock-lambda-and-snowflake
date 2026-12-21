@@ -46,7 +46,7 @@ new TextToSqlWithLambdaAndSnowflakeStack(app, "text-to-sql-with-lambda-and-snowf
   // ),
   // UsernameAndPasswordAuthentication is deprecated and doesn't work for TYPE = SERVICE users.
   //
-  // Optional. When omitted, Snowflake uses the user's default role.
+  // Use a read-only role (USAGE and SELECT only), see the README. When omitted, Snowflake uses the user's default role.
   snowflakeRole: "TEXT_TO_SQL_ROLE",
   snowflakeSchema: "PUBLIC",
   snowflakeWarehouse: "TEST_WH",

@@ -16,7 +16,7 @@
  */
 
 import * as path from "path";
-import { Aws, Duration, RemovalPolicy } from "aws-cdk-lib";
+import { Annotations, Aws, Duration, RemovalPolicy } from "aws-cdk-lib";
 import { Architecture, Code, Function, IFunction, Runtime, Tracing } from "aws-cdk-lib/aws-lambda";
 
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
@@ -103,6 +103,11 @@ export class Lambdas extends Construct implements IDependable {
         return messages;
       },
     });
+    if (config.snowflakeConnection.snowflakeRole == undefined) {
+      Annotations.of(this).addWarning(
+        "snowflakeRole is not set, so the functions run model-generated SQL as the Snowflake user's default role. Set snowflakeRole to a read-only role (see the README).",
+      );
+    }
     // Only set SNOWFLAKE_ROLE when a role is configured, so an unset role falls back to the user's default role.
     const snowflakeRoleEnvironment: Record<string, string> =
       config.snowflakeConnection.snowflakeRole != undefined ? { SNOWFLAKE_ROLE: config.snowflakeConnection.snowflakeRole } : {};

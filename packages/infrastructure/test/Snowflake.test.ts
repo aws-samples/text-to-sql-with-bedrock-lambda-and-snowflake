@@ -16,6 +16,7 @@
  */
 
 import { EventEmitter } from "node:events";
+import { Readable } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -84,7 +85,8 @@ function fakeConnection() {
   const connection = {
     connect: (callback: (err: unknown, conn: unknown) => void) => callback(undefined, connection),
     isValidAsync: async () => true,
-    execute: ({ complete }: { complete: (err: unknown, stmt: unknown, rows: unknown[]) => void }) => complete(undefined, {}, [{ ok: 1 }]),
+    execute: ({ complete }: { complete: (err: unknown, stmt: unknown) => void }) =>
+      complete(undefined, { streamRows: () => Readable.from([{ ok: 1 }]) }),
   };
   return connection;
 }
@@ -107,7 +109,7 @@ async function runQuery(snowflakeConfig: SnowflakeConfig, secret: Record<string,
   // Snowflake.instance() caches a singleton, so build a fresh client for each test.
   (Snowflake as any)._instance = undefined;
   const snowflake = Snowflake.instance(snowflakeConfig, aws as any, { logger } as any);
-  const rows = await snowflake.execute("select 1");
+  const rows = await snowflake.executeReadOnly("select 1");
   return { lines, rows, options: mocks.createConnection.mock.calls[0][0] };
 }
 

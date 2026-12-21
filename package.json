@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@npmcli/arborist": "^10.0.5",
-    "@nx/devkit": "^24.1.0",
+    "@nx/devkit": "^24.1.1",
     "@nx/workspace": "^24.1.0",
     "@types/node": "^24",
     "@types/npm-packlist": "^7.0.3",

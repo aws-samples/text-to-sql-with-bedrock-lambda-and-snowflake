@@ -16,6 +16,7 @@
  */
 
 import { CfnAccessPolicy, CfnCollection, CfnSecurityPolicy, CfnVpcEndpoint } from "aws-cdk-lib/aws-opensearchserverless";
+import { Annotations } from "aws-cdk-lib";
 import { Construct, Dependable, IDependable } from "constructs";
 import { kebabCase } from "change-case";
 import { IRole } from "aws-cdk-lib/aws-iam";
@@ -87,6 +88,11 @@ export class OpenSearchServerlessVectorStore extends Construct implements IDepen
         return messages;
       },
     });
+    if (allowPublicAccess && config.vpc == undefined) {
+      Annotations.of(this).addWarning(
+        "The OpenSearch Serverless collection allows access from the public internet. Requests still need IAM authentication. Configure a vpc to make it private.",
+      );
+    }
     this.collection = new CfnCollection(this, "Collection", {
       name: config.name,
       description: config.description,

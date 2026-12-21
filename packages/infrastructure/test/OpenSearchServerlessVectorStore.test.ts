@@ -16,7 +16,7 @@
  */
 
 import { App, Stack } from "aws-cdk-lib";
-import { Template } from "aws-cdk-lib/assertions";
+import { Annotations, Match, Template } from "aws-cdk-lib/assertions";
 import { SubnetType, Vpc } from "aws-cdk-lib/aws-ec2";
 import { describe, expect, it } from "vitest";
 import { OpenSearchServerlessVectorStore } from "../src/constructs/OpenSearchServerlessVectorStore";
@@ -44,6 +44,16 @@ describe("OpenSearchServerlessVectorStore network policy", () => {
     expect(rules).toHaveLength(1);
     expect(rules[0].AllowFromPublic).toBe(true);
     expect(rules[0].Rules).toEqual([{ ResourceType: "collection", Resource: [expect.stringContaining("collection/")] }]);
+  });
+
+  it("warns when public access is enabled without a vpc, and not when a vpc is configured", () => {
+    const stack = new Stack(new App(), "Test");
+    new OpenSearchServerlessVectorStore(stack, "Store", { name: "test", description: "test", allowPublicAccess: true });
+    Annotations.fromStack(stack).hasWarning("/Test/Store", Match.stringLikeRegexp("allows access from the public internet"));
+
+    const { stack: vpcStack, vpc } = stackWithVpc();
+    new OpenSearchServerlessVectorStore(vpcStack, "Store", { name: "test", description: "test", vpc, allowPublicAccess: true });
+    Annotations.fromStack(vpcStack).hasNoWarning("/Test/Store", Match.stringLikeRegexp("public internet"));
   });
 
   it("fails to synthesize without a vpc unless public access is requested", () => {

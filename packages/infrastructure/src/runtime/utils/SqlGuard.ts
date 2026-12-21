@@ -15,6 +15,8 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// node-sql-parser is a devDependency on purpose: esbuild bundles it into the handler, so it stays out of the layer.
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { Parser } from "node-sql-parser/build/snowflake";
 
 export class UnsafeSqlError extends Error {
@@ -31,12 +33,17 @@ export class UnsafeSqlError extends Error {
  *
  * This check is one layer. The Snowflake role the Lambda connects with must also be read-only.
  *
- * shortcut: the parser covers most, not all, Snowflake syntax, so unusual but valid SELECTs can be rejected
- * (fail closed). Upgrade by extending the parser grammar if a deployer needs more syntax.
+ * shortcut: the parser covers most, not all, Snowflake syntax, so valid SELECTs that use MINUS, SAMPLE,
+ * LISTAGG ... WITHIN GROUP or time travel are rejected (fail closed). Upgrade by extending the parser grammar
+ * if a deployer needs them.
  */
 export function assertReadOnlySql(sql: string | undefined | null): string {
   if (sql == undefined || sql.trim().length == 0) {
     throw new UnsafeSqlError("empty statement");
+  }
+  const sanitized = lexicalCheck(sql);
+  if (FORBIDDEN_FUNCTIONS.test(sanitized)) {
+    throw new UnsafeSqlError("functions that run system commands or build file URLs are not allowed");
   }
   let ast;
   try {
@@ -59,6 +66,83 @@ export function assertReadOnlySql(sql: string | undefined | null): string {
     throw new UnsafeSqlError("a nested statement that changes data or objects is not allowed");
   }
   return sql;
+}
+
+/** SYSTEM$ functions can cancel queries or wait, and the URL builders hand out access to staged files. */
+const FORBIDDEN_FUNCTIONS = /\bSYSTEM\$|\b(?:GET_PRESIGNED_URL|BUILD_SCOPED_FILE_URL|BUILD_STAGE_FILE_URL)\b/i;
+
+/**
+ * Reads the SQL the way Snowflake does, so the parser cannot disagree with Snowflake about where a statement ends.
+ * Single-quoted strings end at an unescaped quote (backslash and doubled quote escape). Double-quoted identifiers
+ * have only the doubled-quote escape in Snowflake, so a backslash inside one is rejected. $$...$$ strings and
+ * comments (--, //, and block comments) are skipped. A semicolon outside all of these is allowed only once, at the end.
+ *
+ * Returns the code with string literals and comments blanked, and with quoted identifiers left in, for later checks.
+ */
+export function lexicalCheck(sql: string): string {
+  let out = "";
+  let semicolons = 0;
+  let i = 0;
+  const n = sql.length;
+  while (i < n) {
+    const c = sql[i];
+    const next = sql[i + 1];
+    if (c == "'") {
+      i++;
+      for (;;) {
+        if (i >= n) throw new UnsafeSqlError("unterminated string");
+        if (sql[i] == "\\") i += 2;
+        else if (sql[i] == "'" && sql[i + 1] == "'") i += 2;
+        else if (sql[i] == "'") break;
+        else i++;
+      }
+      i++;
+      out += " ";
+    } else if (c == '"') {
+      i++;
+      let ident = "";
+      for (;;) {
+        if (i >= n) throw new UnsafeSqlError("unterminated quoted identifier");
+        if (sql[i] == "\\") throw new UnsafeSqlError("a backslash inside a quoted identifier is not allowed");
+        if (sql[i] == '"' && sql[i + 1] == '"') {
+          ident += '"';
+          i += 2;
+        } else if (sql[i] == '"') {
+          break;
+        } else {
+          ident += sql[i++];
+        }
+      }
+      i++;
+      out += ` ${ident} `;
+    } else if (c == "$" && next == "$") {
+      const end = sql.indexOf("$$", i + 2);
+      if (end < 0) throw new UnsafeSqlError("unterminated $$ string");
+      i = end + 2;
+      out += " ";
+    } else if ((c == "-" && next == "-") || (c == "/" && next == "/")) {
+      while (i < n && sql[i] != "\n") i++;
+      out += " ";
+    } else if (c == "/" && next == "*") {
+      const end = sql.indexOf("*/", i + 2);
+      if (end < 0) throw new UnsafeSqlError("unterminated comment");
+      i = end + 2;
+      out += " ";
+    } else if (c == "`") {
+      throw new UnsafeSqlError("backtick quoting is not Snowflake syntax");
+    } else if (c == ";") {
+      semicolons++;
+      out += c;
+      i++;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  if (semicolons > 1 || (semicolons == 1 && out.slice(out.indexOf(";") + 1).trim().length > 0)) {
+    throw new UnsafeSqlError("only one statement is allowed");
+  }
+  return out;
 }
 
 /**

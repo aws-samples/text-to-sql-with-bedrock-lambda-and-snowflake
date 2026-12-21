@@ -71,6 +71,11 @@
       "type": "build"
     },
     {
+      "name": "node-sql-parser",
+      "version": "^5.4.0",
+      "type": "build"
+    },
+    {
       "name": "sinon",
       "type": "build"
     },
@@ -169,11 +174,6 @@
     {
       "name": "langchain",
       "version": "^1.6.0",
-      "type": "runtime"
-    },
-    {
-      "name": "node-sql-parser",
-      "version": "^5.4.0",
       "type": "runtime"
     },
     {

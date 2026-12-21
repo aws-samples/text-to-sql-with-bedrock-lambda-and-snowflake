@@ -58,9 +58,14 @@ export const onEventHandler: LambdaHandler<Record<string, any>, Record<string, a
   return docs;
 };
 
+/** Quotes a Snowflake identifier. Inside double quotes only a doubled quote needs escaping. */
+export function quoteIdentifier(name: string): string {
+  return `"${String(name).replace(/"/g, '""')}"`;
+}
+
 async function buildTableMetaData(snowflake: SnowflakeApiCalls, logger: Logger): Promise<Document[]> {
   const docs: Document[] = [];
-  const tableMetaData = await snowflake.execute("show tables");
+  const tableMetaData = await snowflake.executeInternal("show tables");
   if (tableMetaData != undefined) {
     for (const t of tableMetaData) {
       const table: Record<string, any> = {
@@ -71,7 +76,7 @@ async function buildTableMetaData(snowflake: SnowflakeApiCalls, logger: Logger):
         columns: [],
       };
       logger.debug(`Table: ${JSON.stringify(table)}`);
-      const columMetaData = await snowflake.execute(`show columns in table ${table.table}`);
+      const columMetaData = await snowflake.executeInternal(`show columns in table ${quoteIdentifier(table.table)}`);
       if (columMetaData != undefined) {
         table.columns.push(
           columMetaData.map((value) => {

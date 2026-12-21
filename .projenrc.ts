@@ -156,9 +156,10 @@ const main = async () => {
 			"@aws-sdk/client-glue@^3.1182.0",
 			// No direct @smithy/types: nothing imports it, and the AWS SDK clients bring the version they need.
 			"@opensearch-project/opensearch",
-			"@aws-sdk/credential-provider-node",
-			"node-sql-parser@^5.4.0"],
+			"@aws-sdk/credential-provider-node"],
 		devDeps: [
+			// Bundled into the Lambda code by esbuild, so it stays out of the layer.
+			"node-sql-parser@^5.4.0",
 			"change-case@5.4.4",
 			"aws-cdk-lib",
 			"cdk-assets@^4.9.0",

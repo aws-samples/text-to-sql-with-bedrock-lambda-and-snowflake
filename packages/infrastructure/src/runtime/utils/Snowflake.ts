@@ -23,17 +23,20 @@ import { assertReadOnlySql } from "./SqlGuard";
 
 /** Longest a single generated query may run, in seconds. */
 export const STATEMENT_TIMEOUT_IN_SECONDS = 60;
-/**
- * Most rows returned to the caller.
- * shortcut: rows are cut after Snowflake returns them, so a huge result still costs warehouse time (the timeout
- * bounds that). Upgrade to streamResult with streamRows if results can be very large.
- */
+/** Most rows returned to the caller. Fetching stops at this many. */
 export const MAX_ROWS = 1000;
 
 const VALID_PARAMETER_REGEX = /^[\w_-]*\/[\w_-]*$/;
 
 export interface SnowflakeApiCalls {
-  execute(sql: string): Promise<any[] | undefined>;
+  /**
+   * Runs SQL that a model wrote. It must be exactly one read-only SELECT, or it is rejected before it is sent.
+   */
+  executeReadOnly(sql: string): Promise<any[] | undefined>;
+  /**
+   * Runs a fixed statement the code itself defines (for example SHOW TABLES). Never pass model or user text here.
+   */
+  executeInternal(sql: string): Promise<any[] | undefined>;
 }
 
 export enum SnowflakeAuthenticationTypes {
@@ -307,24 +310,37 @@ export class Snowflake implements SnowflakeApiCalls {
     }
   }
 
-  async execute(sql: string): Promise<any[] | undefined> {
-    // The sink enforces the read-only rule, so no caller can skip it.
-    const readOnlySql = assertReadOnlySql(sql);
+  async executeReadOnly(sql: string): Promise<any[] | undefined> {
+    return this.run(assertReadOnlySql(sql));
+  }
+
+  async executeInternal(sql: string): Promise<any[] | undefined> {
+    return this.run(sql);
+  }
+
+  private async run(sqlText: string): Promise<any[] | undefined> {
     const connection = await this.connection();
 
     const isConnectionValid = await connection.isValidAsync();
     if (isConnectionValid) {
       return new Promise(function (resolve, reject) {
         connection.execute({
-          sqlText: readOnlySql,
+          sqlText,
           // Second layer: Snowflake itself refuses a second statement and stops a query that runs too long.
           parameters: { MULTI_STATEMENT_COUNT: 1, STATEMENT_TIMEOUT_IN_SECONDS },
-          complete: (err, _stmt, rows) => {
+          // Stream the rows so that fetching stops at the cap.
+          streamResult: true,
+          complete: (err, stmt) => {
             if (err != undefined) {
               reject(err);
-            } else {
-              resolve(rows?.slice(0, MAX_ROWS));
+              return;
             }
+            const rows: any[] = [];
+            stmt
+              .streamRows({ start: 0, end: MAX_ROWS - 1 })
+              .on("data", (row: any) => rows.push(row))
+              .on("error", reject)
+              .on("end", () => resolve(rows));
           },
         });
       });

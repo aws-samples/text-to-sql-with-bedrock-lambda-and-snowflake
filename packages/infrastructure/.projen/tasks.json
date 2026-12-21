@@ -261,6 +261,12 @@
           "exec": "cp -R node_modules/langchain/* /tmp/infrastructure/nodejs/node_modules/langchain"
         },
         {
+          "exec": "mkdir -p /tmp/infrastructure/nodejs/node_modules/node-sql-parser"
+        },
+        {
+          "exec": "cp -R node_modules/node-sql-parser/* /tmp/infrastructure/nodejs/node_modules/node-sql-parser"
+        },
+        {
           "exec": "mkdir -p /tmp/infrastructure/nodejs/node_modules/snowflake-sdk"
         },
         {

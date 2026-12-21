@@ -172,6 +172,11 @@
       "type": "runtime"
     },
     {
+      "name": "node-sql-parser",
+      "version": "^5.4.0",
+      "type": "runtime"
+    },
+    {
       "name": "snowflake-sdk",
       "version": "^3.4.1",
       "type": "runtime"

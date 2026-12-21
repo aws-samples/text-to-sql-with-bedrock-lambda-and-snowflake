@@ -19,6 +19,16 @@ import { request } from "node:https";
 import { configure, Connection, ConnectionOptions, createConnection } from "snowflake-sdk";
 import { AwsApiCalls } from "./Aws";
 import { Powertools } from "./Powertools";
+import { assertReadOnlySql } from "./SqlGuard";
+
+/** Longest a single generated query may run, in seconds. */
+export const STATEMENT_TIMEOUT_IN_SECONDS = 60;
+/**
+ * Most rows returned to the caller.
+ * shortcut: rows are cut after Snowflake returns them, so a huge result still costs warehouse time (the timeout
+ * bounds that). Upgrade to streamResult with streamRows if results can be very large.
+ */
+export const MAX_ROWS = 1000;
 
 const VALID_PARAMETER_REGEX = /^[\w_-]*\/[\w_-]*$/;
 
@@ -298,18 +308,22 @@ export class Snowflake implements SnowflakeApiCalls {
   }
 
   async execute(sql: string): Promise<any[] | undefined> {
+    // The sink enforces the read-only rule, so no caller can skip it.
+    const readOnlySql = assertReadOnlySql(sql);
     const connection = await this.connection();
 
     const isConnectionValid = await connection.isValidAsync();
     if (isConnectionValid) {
       return new Promise(function (resolve, reject) {
         connection.execute({
-          sqlText: sql,
+          sqlText: readOnlySql,
+          // Second layer: Snowflake itself refuses a second statement and stops a query that runs too long.
+          parameters: { MULTI_STATEMENT_COUNT: 1, STATEMENT_TIMEOUT_IN_SECONDS },
           complete: (err, _stmt, rows) => {
             if (err != undefined) {
               reject(err);
             } else {
-              resolve(rows);
+              resolve(rows?.slice(0, MAX_ROWS));
             }
           },
         });

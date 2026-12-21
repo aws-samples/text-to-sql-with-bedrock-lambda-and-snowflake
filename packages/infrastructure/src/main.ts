@@ -58,8 +58,10 @@ new TextToSqlWithLambdaAndSnowflakeStack(app, "text-to-sql-with-lambda-and-snowf
   //     onePerAz: true,
   //   },
   // },
-  // Optional. Set to false (with vpcConfig) to allow OpenSearch Serverless access only through its VPC endpoint.
-  // aossAllowPublicAccess: false,
+  // The OpenSearch Serverless collection is private by default and then needs vpcConfig (above).
+  // This sample has no VPC, so it opts in to public network access (requests still need IAM authentication).
+  // Remove this line and set vpcConfig to keep the collection reachable only through its VPC endpoint.
+  aossAllowPublicAccess: true,
 });
 Aspects.of(app).add(new AwsSolutionsChecks());
 app.synth();

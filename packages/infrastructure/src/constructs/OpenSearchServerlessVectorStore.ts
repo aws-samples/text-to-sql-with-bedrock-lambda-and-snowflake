@@ -57,10 +57,11 @@ export interface OpenSearchServerlessVectorStoreConfig {
    * Whether the collection's network policy allows access from the public internet. Requests are still
    * authenticated and authorized with IAM (SigV4) and the collection's data access policies.
    *
-   * Set to false to allow access only through the OpenSearch Serverless VPC endpoint the construct creates,
-   * which requires `vpc`.
+   * When false, the collection is reachable only through the OpenSearch Serverless VPC endpoint the construct
+   * creates, which requires `vpc`. Without a `vpc`, set this to true to opt in to public network access.
+   * The public network policy covers the collection endpoint only, not the OpenSearch Dashboards endpoint.
    *
-   * @default true
+   * @default false
    */
   allowPublicAccess?: boolean;
 }
@@ -73,12 +74,15 @@ export class OpenSearchServerlessVectorStore extends Construct implements IDepen
     Dependable.implement(this, {
       dependencyRoots: [this],
     });
-    const allowPublicAccess = config.allowPublicAccess ?? true;
+    const allowPublicAccess = config.allowPublicAccess ?? false;
     this.node.addValidation({
       validate(): string[] {
         const messages: string[] = [];
         if (!allowPublicAccess && config.vpc == undefined) {
-          messages.push("allowPublicAccess: false requires a vpc, because the collection is then reachable only through a VPC endpoint");
+          messages.push(
+            "The OpenSearch Serverless collection is private by default and is then reachable only through a VPC endpoint, which needs a vpc. " +
+              "Configure a vpc, or set allowPublicAccess: true to allow access from the public internet (requests still need IAM authentication).",
+          );
         }
         return messages;
       },
@@ -105,10 +109,6 @@ export class OpenSearchServerlessVectorStore extends Construct implements IDepen
         Rules: [
           {
             ResourceType: "collection",
-            Resource: [`collection/${this.collection.name}`],
-          },
-          {
-            ResourceType: "dashboard",
             Resource: [`collection/${this.collection.name}`],
           },
         ],

@@ -122,6 +122,9 @@ export class Lambdas extends Construct implements IDependable {
       code: Code.fromAsset(path.join(__dirname, "..", "..", "dist", "TextToSql.zip")),
       environment: {
         LOG_LEVEL: "INFO",
+        // X-Ray would otherwise store the handler response (query rows) and thrown errors (which can quote SQL) as trace metadata.
+        POWERTOOLS_TRACER_CAPTURE_RESPONSE: "false",
+        POWERTOOLS_TRACER_CAPTURE_ERROR: "false",
         SNOWFLAKE_ACCOUNT: config.usePrivateLink ? `${config.snowflakeConnection.snowflakeAccountId}.privatelink` : config.snowflakeConnection.snowflakeAccountId,
         SNOWFLAKE_DATABASE: config.snowflakeConnection.snowflakeDb,
         SNOWFLAKE_WAREHOUSE: config.snowflakeConnection.snowflakeWarehouse,
@@ -172,6 +175,9 @@ export class Lambdas extends Construct implements IDependable {
       code: Code.fromAsset(path.join(__dirname, "..", "..", "dist", "IndexTables.zip")),
       environment: {
         LOG_LEVEL: "INFO",
+        // X-Ray would otherwise store the handler response (query rows) and thrown errors (which can quote SQL) as trace metadata.
+        POWERTOOLS_TRACER_CAPTURE_RESPONSE: "false",
+        POWERTOOLS_TRACER_CAPTURE_ERROR: "false",
         SNOWFLAKE_ACCOUNT: config.usePrivateLink ? `${config.snowflakeConnection.snowflakeAccountId}.privatelink` : config.snowflakeConnection.snowflakeAccountId,
         SNOWFLAKE_DATABASE: config.snowflakeConnection.snowflakeDb,
         SNOWFLAKE_WAREHOUSE: config.snowflakeConnection.snowflakeWarehouse,

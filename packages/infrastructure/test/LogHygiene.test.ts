@@ -81,7 +81,7 @@ describe("handlers log identifiers, not queries or results", () => {
 describe("Lambda log configuration", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("defaults to INFO and WARN, with no TRACE and no DEBUG=opensearch", () => {
+  it("defaults to INFO and WARN, with no TRACE, no DEBUG=opensearch and no X-Ray response or error capture", () => {
     vi.spyOn(Code, "fromAsset").mockReturnValue(Code.fromInline("exports.onEvent = async () => {};"));
     const stack = new Stack(new App(), "Test");
     const layer = LayerVersion.fromLayerVersionArn(stack, "Layer", "arn:aws:lambda:us-east-1:111111111111:layer:test:1");
@@ -102,6 +102,8 @@ describe("Lambda log configuration", () => {
       expect(env.LOG_LEVEL).toBe("INFO");
       expect(env.SNOWFLAKE_LOG_LEVEL).toBe("WARN");
       expect(env).not.toHaveProperty("DEBUG");
+      expect(env.POWERTOOLS_TRACER_CAPTURE_RESPONSE).toBe("false");
+      expect(env.POWERTOOLS_TRACER_CAPTURE_ERROR).toBe("false");
     }
   });
 });

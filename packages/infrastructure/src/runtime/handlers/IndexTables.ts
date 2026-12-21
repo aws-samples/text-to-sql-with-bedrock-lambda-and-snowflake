@@ -42,7 +42,7 @@ export const onEventHandler: LambdaHandler<Record<string, any>, Record<string, a
   tools: BasicLambdaTools = defaultBasicLambdaTools(powertools),
 ): Promise<Record<string, any | undefined>> => {
   const logger = tools.powertools.logger;
-  logger.info(`Event: ${JSON.stringify(event)}`);
+  logger.info("Indexing tables");
   const docs = await buildTableMetaData(tools.snowflake, logger);
   await tools.aoss.addDocuments(docs);
   if (docs.length > 0) {
@@ -75,7 +75,6 @@ async function buildTableMetaData(snowflake: SnowflakeApiCalls, logger: Logger):
         comment: t.comment,
         columns: [],
       };
-      logger.debug(`Table: ${JSON.stringify(table)}`);
       const columMetaData = await snowflake.executeInternal(`show columns in table ${quoteIdentifier(table.table)}`);
       if (columMetaData != undefined) {
         table.columns.push(

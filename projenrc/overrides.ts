@@ -38,6 +38,7 @@ export const pnpmOverrides: Record<string, string> = {
 	"form-data@2": "2.5.6",
 	"form-data@>=4.0.0 <5": "4.0.6",
 	"glob@>=10.2.0 <14.0.6": "14.0.7",
+	"http-cache-semantics@4": "4.3.0",
 	"ip-address@<10.7.5": "10.7.5",
 	"js-yaml@3": "3.15.2",
 	"js-yaml@>=4.0.0 <5": "4.3.2",

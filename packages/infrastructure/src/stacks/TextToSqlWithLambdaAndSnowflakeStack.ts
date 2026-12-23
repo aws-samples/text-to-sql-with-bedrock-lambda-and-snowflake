@@ -51,9 +51,10 @@ export interface TextToSqlWithLambdaAndSnowflakeStackProps extends StackProps, S
   /**
    * Whether the OpenSearch Serverless collection's network policy allows access from the public internet.
    * Access is still gated by IAM (SigV4) and the collection's data access policies.
-   * Set to false to allow access only through the collection's VPC endpoint. Requires `vpcConfig`.
+   * When false, access is allowed only through the collection's VPC endpoint, which requires `vpcConfig`.
+   * Without `vpcConfig`, set this to true to opt in to public network access.
    *
-   * @default true
+   * @default false
    */
   aossAllowPublicAccess?: boolean;
 }

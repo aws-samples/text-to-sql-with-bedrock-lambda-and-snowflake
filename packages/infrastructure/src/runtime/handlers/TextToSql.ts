@@ -43,8 +43,9 @@ export const onEventHandler: LambdaHandler<Record<string, any>, Record<string, a
   tools: BasicLambdaTools = defaultBasicLambdaTools(powertools),
 ): Promise<Record<string, any>> => {
   const logger = tools.powertools.logger;
-  logger.info(`Event: ${JSON.stringify(event)}`);
   const humanQuery = event.human;
+  // Log sizes and counts only. The question, the model output, the SQL and the rows can hold business data.
+  logger.info("Received question", { questionLength: typeof humanQuery === "string" ? humanQuery.length : 0 });
   logger.debug("Searching vector store");
   const vectorSearchResults = await tools.aoss.similaritySearch(humanQuery, 10);
   if (vectorSearchResults.length > 0) {
@@ -63,21 +64,20 @@ export const onEventHandler: LambdaHandler<Record<string, any>, Record<string, a
       body: JSON.stringify(body),
     });
     const assistantResponse = JSON.parse(response.body.transformToString("utf-8"));
-    logger.info(`Assistant Response: ${JSON.stringify(assistantResponse)}`);
     const assistantText = extractText(assistantResponse);
-    logger.info(`Assistant Text: ${assistantText}`);
+    logger.info("Model responded", { textLength: assistantText.length });
     const regexResult = new RegExp("sql\n([^\u0060]*)", "gm").exec(assistantText);
-    logger.info(`Regex Result: ${JSON.stringify(regexResult)}`);
     if (regexResult != null) {
       const sql = regexResult[1];
-      logger.info(`SQL: ${sql}`);
+      logger.info("Running generated SQL", { sqlLength: sql.length });
       const results = await tools.snowflake.executeReadOnly(sql);
+      logger.info("Query finished", { rowCount: Array.isArray(results) ? results.length : 0 });
       return {
         results: results,
       };
     }
   } else {
-    logger.warn(`No vector search results found for query '${humanQuery}'`);
+    logger.warn("No vector search results found", { questionLength: typeof humanQuery === "string" ? humanQuery.length : 0 });
   }
 
   return {

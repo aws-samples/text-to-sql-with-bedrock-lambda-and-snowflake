@@ -66,7 +66,9 @@ export const pnpmOverrides: Record<string, string> = {
 	// loadActual() during projen synth (projenrc/utils.ts builds the zip-runtime task there), which never reads a
 	// tarball, so nothing here calls them.
 	// shortcut: forced major. Drop this override once pacote and node-gyp allow tar 8.
-	"tar@>=6.0.0 <8": "8.0.5",
+	// 8.1.4+ fixes GHSA-q6pp-gp3x-fc7h; the second entry keeps any direct tar 8 request off the vulnerable range.
+	"tar@>=6.0.0 <8": "8.2.3",
+	"tar@>=8.0.0 <8.1.4": "8.2.3",
 	"tmp": "0.2.7",
 	"toml": ">=5.0.1",
 	"uuid@<11.1.1": "11.1.1",
